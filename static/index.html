@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PickThree: deal triage</title>
+  <meta name="description" content="Rank this week's property listings for a flip or a rental, see the math behind every number, and keep a shortlist.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="wordmark">PickThree</span>
+      <span class="tagline">This week's listings, ranked with the math shown</span>
+    </div>
+    <div class="strategy" role="radiogroup" aria-label="Investment strategy">
+      <button type="button" role="radio" data-strategy="flip" aria-checked="true">Flip</button>
+      <button type="button" role="radio" data-strategy="rental" aria-checked="false">Rent</button>
+    </div>
+    <nav class="views" aria-label="Views">
+      <button type="button" data-view="list" aria-current="page">Listings</button>
+      <button type="button" data-view="shortlist">Shortlist <span class="count" id="shortlist-count">0</span></button>
+      <button type="button" id="open-assumptions">Assumptions</button>
+    </nav>
+  </header>
+
+  <section class="filters" aria-label="Filters" id="filters">
+    <label class="field grow">
+      <span>Search</span>
+      <input type="search" id="f-search" placeholder="Street or city" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>City</span>
+      <select id="f-city"><option value="">All cities</option></select>
+    </label>
+    <label class="field">
+      <span>Max price</span>
+      <select id="f-price">
+        <option value="">Any</option>
+        <option value="150000">$150k</option>
+        <option value="200000">$200k</option>
+        <option value="250000">$250k</option>
+        <option value="300000">$300k</option>
+        <option value="400000">$400k</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Min beds</span>
+      <select id="f-beds">
+        <option value="">Any</option>
+        <option value="2">2+</option>
+        <option value="3">3+</option>
+        <option value="4">4+</option>
+      </select>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="f-stress">
+      <span>Stress test</span>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="f-pending">
+      <span>Include pending <span class="muted" id="pending-count"></span></span>
+    </label>
+  </section>
+
+  <p class="stress-note" id="stress-note" hidden></p>
+
+  <main class="layout">
+    <div class="primary">
+      <section id="view-list" aria-live="polite">
+        <div class="loading" id="loading">Loading listings…</div>
+        <div id="top-three"></div>
+        <div id="rest"></div>
+      </section>
+      <section id="view-shortlist" hidden></section>
+    </div>
+
+    <aside class="detail" id="detail" aria-label="Listing detail" hidden></aside>
+  </main>
+
+  <dialog id="assumptions-dialog" aria-labelledby="assumptions-title">
+    <form method="dialog" id="assumptions-form" class="assumptions">
+      <header class="dialog-head">
+        <h2 id="assumptions-title">Assumptions</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close assumptions">✕</button>
+      </header>
+      <p class="muted">Every number in the ranking comes from these. Change one and the list re-ranks. Saved for next time.</p>
+      <div id="assumptions-fields"></div>
+      <p class="form-error" id="assumptions-error" role="alert" hidden></p>
+      <footer class="dialog-foot">
+        <button type="button" class="btn ghost" id="assumptions-reset">Reset to defaults</button>
+        <button type="submit" class="btn" id="assumptions-save" value="save">Save assumptions</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
