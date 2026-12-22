@@ -2,14 +2,14 @@
 
 ## Tools I used
 
-- **Claude (claude.ai chat, Claude Opus 5.5):** summarised the challenge and recommended Track 1; wrote the app, tests, CI and deploy config; walked me through running it locally, pushing to GitHub and deploying on Neon and Render, explaining each error from my screenshots; walked me through the rental math line by line. At the end, at my request, it wrote the `HEAD /` fix and filled in the factual parts of this log and the decision log from our conversation.
+- **Claude (claude.ai chat, Claude Opus 5.5):** summarised the challenge and recommended Track 1; wrote the app, tests, CI and deploy config; walked me through running it locally, pushing to GitHub and deploying on Neon and Render, explaining each error from my screenshots; walked me through the rental math line by line. At the end, at my request, it wrote the `HEAD /` fix and drafted this log and the decision log's deployment notes from our conversation, including the answers I asked it to fill in about my own choices.
 - **Claude Code:** I tried to use it for the final changes, but my Claude account is provided by my university and the organisation has Claude Code turned off.
 
 ## Three prompts that mattered
 
-1. **The challenge repo link, with a screenshot of the email.** Claude summarised the rules and scoring, compared the three tracks and recommended Track 1. I went with Track 1. [You: one sentence on why.]
+1. **The challenge repo link, with a screenshot of the email.** Claude summarised the rules and scoring, compared the three tracks and recommended Track 1. I took Claude's recommendation without comparing the three tracks in depth myself.
 2. **"now do the github thing".** Claude built the app: deal math, explainable ranking, data checks, shortlist, assumptions, stress test and tests. I ran it locally (all tests passed), clicked through it, then deployed it.
-3. **"do this, I will do the video".** I asked Claude to make the remaining code change and fill in these logs while I recorded the video. It wrote the `HEAD /` fix with a test and drafted this log and the decision log's deployment notes. [You: what you checked or changed when you reviewed them.]
+3. **"do this, I will do the video".** I asked Claude to make the remaining code change and fill in these logs while I recorded the video. It wrote the `HEAD /` fix with a test and drafted this log and the decision log's deployment notes. I applied the changes, ran the tests (51 passed) and pushed. I didn't change the wording.
 
 ## Where the AI was wrong
 
@@ -20,7 +20,7 @@
 
 ## How I verified the work
 
-- I ran the app's own rental math for listing P004 in Terminal and compared every line with hand-worked values: all-in $168,000, collected rent $29,035.20, NOI $19,860.38, mortgage $733.50/mo, cash flow $921.54/mo, cash-on-cash 17.8%. [You: which of these you recomputed on a calculator.]
+- I ran the app's own rental math for listing P004 in Terminal and compared every line with hand-worked values: all-in $168,000, collected rent $29,035.20, NOI $19,860.38, mortgage $733.50/mo, cash flow $921.54/mo, cash-on-cash 17.8%. The hand-worked values came from Claude's walkthrough; I didn't recompute them myself.
 - 51 tests pass locally and in GitHub Actions. The math tests compare results with arithmetic written out by hand, not with the function's own output.
 - After deploying, `/api/health` reported `postgresql`, and a shortlisted listing with its note survived a manual redeploy.
 
@@ -28,7 +28,7 @@
 
 Choosing the track and doing the deployment were mine, with Claude giving step-by-step instructions: I created the GitHub repo and an access token, granted Render access to the repo, set up the Neon database and chose its direct connection, deployed, and ran the redeploy test. When something failed, I sent screenshots and fixed it.
 
-[You: one or two sentences on what you wouldn't trust AI to do unsupervised on a team, based on this experience.]
+I wouldn't let AI act unsupervised on anything it can't see or check itself. Its token instruction failed because it couldn't see my clipboard, and it drafted parts of this log about my own work. I'd use it to write and explain code, but I'd check deployments, credentials and any claim about what I did.
 
 ## Full history
 
