@@ -32,5 +32,5 @@ I wouldn't let AI act unsupervised on anything it can't see or check itself. Its
 
 ## Full history
 
-- Claude conversation: [You: share link, or a transcript file saved in this repo such as `docs/ai-history/claude.md`.]
+- Claude conversation: https://claude.ai/share/27dece2d-6979-482f-aad5-ae0c6112077d
 - Claude Code: no history, because my organisation blocks it.
