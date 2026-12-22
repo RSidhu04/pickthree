@@ -176,7 +176,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-    @app.get("/", include_in_schema=False)
+    # GET and HEAD: Render's startup probe and uptime checkers send HEAD /,
+    # which returned 405 when this route only accepted GET.
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def index():
         return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 

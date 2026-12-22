@@ -1,7 +1,5 @@
 # Decision Log
 
-> Draft written during the build. Before submitting, edit it so every line is something you agree with and can defend in your own words. Fill in the TODO sections after you deploy.
-
 ## The user and the problem, in my own words
 
 Maya buys houses to flip and to rent. She has 10 minutes to find 3 out of about 40 listings. Success means she opens the app, knows where to look within 30 seconds, and trusts the numbers enough to act, because she can see how each one was calculated.
@@ -26,7 +24,7 @@ Maya buys houses to flip and to rent. She has 10 minutes to find 3 out of about 
 
 5. **Decision:** Render plus Neon Postgres. SQLite only for local development. (Hosting)
    **Options:** SQLite on the host (lost on redeploy); Vercel serverless; Railway or Fly.
-   **Why:** Free, simple and real persistence. The app normalises the `postgres://` URL Neon hands out, and checks connections before use because serverless Postgres drops idle ones. If `DATABASE_URL` is missing it logs a loud warning, and `/api/health` reports which database is live.
+   **Why:** Free, simple and real persistence. The app normalises the `postgres://` URL Neon hands out, and checks connections before use because serverless Postgres drops idle ones. If `DATABASE_URL` is missing it logs a loud warning, and `/api/health` reports which database is live. I used Neon's direct connection rather than its pooled one: a single small server doesn't need an external pooler, and the database driver's prepared statements can clash with a transaction-mode pooler.
 
 ## Assumptions
 
@@ -55,11 +53,20 @@ Found while building:
 - A ranking test fixture claimed listing B had the higher return, but working it by hand showed it didn't. I rebuilt the fixture with numbers checked on paper.
 - The 70% rule compares `price <= 0.70 × ARV − repairs`. Floating-point noise could flip an exact-boundary case, so the comparison is now done in cents.
 
-Deployment: TODO. Write down what failed when you deployed (environment variables, database URL, cold start) and how you fixed it. If nothing broke, say what you checked, for example that `/api/health` showed `postgresql` and that the shortlist survived a manual redeploy.
+Found while deploying:
+
+- My first `git push` failed with "Repository not found" because I hadn't created the empty repo on GitHub yet. I created it and pushed again.
+- GitHub doesn't accept an account password for pushing, so I made a personal access token. It needed the `workflow` scope as well as `repo`, because the repo contains a GitHub Actions file.
+- Saving the token to my Mac's keychain failed the first time: the command read the token from the clipboard, but the clipboard still held the command I had just pasted. A version that waited until I'd copied the token worked.
+- Render showed "No repositories found" until I gave Render's GitHub app access to the `pickthree` repo.
+- Neon offered a pooled connection string by default. I switched to the direct connection (see decision 5).
+- Render's logs showed its startup probe getting `HEAD / → 405 Method Not Allowed`. The health check on `/api/health` passed, so the deploy was fine, but uptime checkers send HEAD requests too. The home route now accepts GET and HEAD, with a test that fails on the old code.
+
+What I checked: `/api/health` returned `"database": "postgresql"`, the second deploy started without re-seeding the listings (no "Seeded 30 listings" line in the log), and a listing I had shortlisted, with its note, was still there after a manual redeploy.
 
 ## Hosting and cost
 
-- **Setup:** Render free web service and Neon free Postgres, $0/month.
+- **Setup:** Render free web service and Neon free Postgres (AWS US East 2, Ohio), $0/month. The free Render instance sleeps after about 15 idle minutes, so the first request after that takes around 50 seconds.
 - **If 1,000 people used it tomorrow,** what breaks first is the single-user design: everyone would share one shortlist and overwrite each other's assumptions. After that, Render's free instance would hit its limits (one small instance that sleeps when idle).
 - **The fix:** accounts with per-user shortlists and assumptions, a paid instance, and caching the ranking per assumptions version.
 

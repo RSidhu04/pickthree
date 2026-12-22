@@ -2,7 +2,7 @@
 
 Helps a real estate investor go from 40 weekly listings to the 3 worth a closer look in under 10 minutes, with every number traceable to an assumption.
 
-**Live URL:** TODO
+**Live URL:** https://pickthree-k64x.onrender.com
 **Track:** 1. Investor Marketplace
 **Video walkthrough:** TODO
 
@@ -59,13 +59,13 @@ Environment variables (see `.env.example`):
 ## Tests
 
 ```bash
-pytest                                                   # all 50 tests on SQLite
+pytest                                                   # all 51 tests on SQLite
 TEST_DATABASE_URL=postgresql://... pytest tests/test_api.py   # API tests on real Postgres
 ```
 
 - `test_finance.py`: flip and rental math against hand-worked numbers. Covers the mortgage formula, the 70% rule boundary, state tax rates, all-cash purchases and the stress test.
 - `test_rules.py`: data-quality rules, ranking order, pending handling, and the AI-summary number checker.
-- `test_api.py`: endpoints, shortlist and assumptions persistence across a simulated redeploy, input validation, and database URL handling.
+- `test_api.py`: endpoints, shortlist and assumptions persistence across a simulated redeploy, input validation, `HEAD /` support, and database URL handling.
 
 CI (`.github/workflows/tests.yml`) runs everything on SQLite and runs the API tests on a Postgres 16 service.
 

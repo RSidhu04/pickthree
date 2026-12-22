@@ -122,6 +122,13 @@ def test_frontend_is_served(client):
     assert "PickThree" in r.text
 
 
+def test_homepage_answers_head_requests(client):
+    # Found in the Render deploy logs: HEAD / returned 405 Method Not Allowed.
+    r = client.head("/")
+    assert r.status_code == 200
+    assert r.content == b""
+
+
 @pytest.mark.parametrize("raw, expected", [
     ("postgres://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
     ("postgresql://u:p@host/db?sslmode=require", "postgresql+psycopg://u:p@host/db?sslmode=require"),
